@@ -1,0 +1,20 @@
+services:
+  kubeproject:
+    build: .
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./config.yaml:/app/config.yaml:ro
+    environment:
+      # AWS default credential chain env vars — set these in a local .env
+      # file (gitignored) or export them before running docker compose up.
+      # Never commit real values.
+      - AWS_ACCESS_KEY_ID
+      - AWS_SECRET_ACCESS_KEY
+      - AWS_REGION
+      # Azure DefaultAzureCredential env vars, if using ACR.
+      - AZURE_CLIENT_ID
+      - AZURE_CLIENT_SECRET
+      - AZURE_TENANT_ID
+      # GCP Application Default Credentials, if using Artifact Registry.
+      - GOOGLE_APPLICATION_CREDENTIALS

@@ -1,0 +1,68 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: kubeproject
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: kubeproject-config
+  namespace: kubeproject
+data:
+  config.yaml: |
+    listenAddr: ":8080"
+    scanInterval: "15m"
+    targets: []
+    clusterWatch:
+      enabled: true
+      kubeContext: ""   # empty = in-cluster config when running inside the cluster
+      namespace: ""
+      pollInterval: "5m"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kubeproject
+  namespace: kubeproject
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: kubeproject}
+  template:
+    metadata:
+      labels: {app: kubeproject}
+    spec:
+      serviceAccountName: kubeproject
+      containers:
+        - name: kubeproject
+          image: kubeproject:local
+          imagePullPolicy: IfNotPresent
+          args: ["--config", "/etc/kubeproject/config.yaml"]
+          ports:
+            - containerPort: 8080
+          volumeMounts:
+            - name: config
+              mountPath: /etc/kubeproject
+          # Cloud credentials are supplied via env vars / mounted secrets,
+          # never baked into the image or this manifest. e.g. for AWS:
+          # env:
+          #   - name: AWS_ACCESS_KEY_ID
+          #     valueFrom: {secretKeyRef: {name: aws-creds, key: access-key-id}}
+          #   - name: AWS_SECRET_ACCESS_KEY
+          #     valueFrom: {secretKeyRef: {name: aws-creds, key: secret-access-key}}
+          #   - name: AWS_REGION
+          #     value: us-east-1
+      volumes:
+        - name: config
+          configMap: {name: kubeproject-config}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: kubeproject
+  namespace: kubeproject
+spec:
+  selector: {app: kubeproject}
+  ports:
+    - port: 8080
+      targetPort: 8080

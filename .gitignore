@@ -1,0 +1,6 @@
+/kubeproject
+/dist/
+config.yaml
+*.local.yaml
+.env
+.DS_Store

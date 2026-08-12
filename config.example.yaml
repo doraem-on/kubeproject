@@ -1,0 +1,42 @@
+# kubeproject configuration.
+#
+# Cloud credentials are never read from this file — every adaptor uses its
+# provider's ambient default credential chain (AWS shared config/env vars,
+# Azure DefaultAzureCredential, GCP Application Default Credentials).
+# Configure those separately (aws configure / az login / gcloud auth
+# application-default login) before running kubeproject.
+
+listenAddr: ":8080"
+
+# How often to re-scan every target. Empty = scan once at startup only.
+scanInterval: "15m"
+
+# Statically configured registries + images to scan.
+targets:
+  - provider: aws
+    registry: "123456789012.dkr.ecr.us-east-1.amazonaws.com"
+    images:
+      - repository: "test-image"
+        tag: "latest"
+
+  # - provider: azure
+  #   registry: "myregistry.azurecr.io"
+  #   images:
+  #     - repository: "test-image"
+  #       tag: "latest"
+
+  # - provider: gcp
+  #   registry: "us-central1-docker.pkg.dev"
+  #   images:
+  #     - repository: "my-project/test-repo/test-image"
+  #       tag: "latest"
+
+# Instead of (or alongside) static targets above, discover images by
+# listing pods in a real cluster. Only images hosted in a supported cloud
+# registry (ECR/ACR/GCP Artifact Registry) are picked up — anything else
+# (docker.io, ghcr.io, etc.) is skipped, since there's no adaptor for it.
+clusterWatch:
+  enabled: false
+  kubeContext: "kind-kind"
+  namespace: "" # empty = all namespaces
+  pollInterval: "5m"

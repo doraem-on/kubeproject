@@ -1,0 +1,24 @@
+# A sample workload referencing a real ECR image, so cluster-watch mode has
+# something to discover in a local kind/k3d cluster. The pod doesn't need to
+# actually pull successfully (ImagePullBackOff is fine) — kubeproject only
+# reads the image reference from the pod spec via the Kubernetes API, it
+# doesn't need the image to run.
+#
+# Replace <account-id>/<region>/<repository>/<tag> with your real ECR image
+# before applying: kubectl apply -f sample-workload.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sample-ecr-workload
+  namespace: default
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: sample-ecr-workload}
+  template:
+    metadata:
+      labels: {app: sample-ecr-workload}
+    spec:
+      containers:
+        - name: app
+          image: "<account-id>.dkr.ecr.<region>.amazonaws.com/<repository>:<tag>"
